@@ -7,10 +7,12 @@ RUN apt-get update && apt-get install -y \
     libpng-dev \
     libonig-dev \
     libxml2-dev \
+    libsqlite3-dev \
     zip \
     unzip \
     nginx \
-    sqlite3
+    sqlite3 \
+    && rm -rf /var/lib/apt/lists/*
 
 # Install PHP extensions including pdo_sqlite
 RUN docker-php-ext-install pdo_mysql pdo_sqlite mbstring exif pcntl bcmath gd
