@@ -25,8 +25,17 @@ COPY . /var/www
 # Install dependencies
 RUN composer install --optimize-autoloader --no-dev
 
+# Create required Laravel storage directories
+RUN mkdir -p storage/framework/{sessions,views,cache} \
+    && mkdir -p storage/logs \
+    && mkdir -p bootstrap/cache
+
+# Generate Swagger API documentation
+RUN php artisan l5-swagger:generate
+
 # Set permissions
-RUN chown -R www-data:www-data /var/www
+RUN chown -R www-data:www-data /var/www \
+    && chmod -R 775 storage bootstrap/cache
 
 # Expose port 8000
 EXPOSE 8000
