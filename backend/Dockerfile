@@ -1,6 +1,6 @@
 FROM php:8.2-fpm
 
-# Install system dependencies and Nginx
+# Install system dependencies, Nginx, and SQLite
 RUN apt-get update && apt-get install -y \
     git \
     curl \
@@ -9,10 +9,11 @@ RUN apt-get update && apt-get install -y \
     libxml2-dev \
     zip \
     unzip \
-    nginx
+    nginx \
+    sqlite3
 
-# Install PHP extensions
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+# Install PHP extensions including pdo_sqlite
+RUN docker-php-ext-install pdo_mysql pdo_sqlite mbstring exif pcntl bcmath gd
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -26,23 +27,29 @@ COPY . /var/www
 # Install dependencies
 RUN composer install --optimize-autoloader --no-dev
 
-# Create required Laravel storage directories
+# Create required Laravel storage directories and database folder
 RUN mkdir -p storage/framework/{sessions,views,cache} \
     && mkdir -p storage/logs \
-    && mkdir -p bootstrap/cache
+    && mkdir -p bootstrap/cache \
+    && mkdir -p database
 
-# Generate Swagger API documentation
-RUN php artisan l5-swagger:generate
+# Create SQLite database file
+RUN touch database/database.sqlite
 
-# Set permissions
+# Run migrations and generate Swagger API documentation
+RUN php artisan migrate --force || echo "Migration skipped" \
+    && php artisan l5-swagger:generate || echo "Swagger will generate at runtime"
+
+# Set permissions including database folder
 RUN chown -R www-data:www-data /var/www \
-    && chmod -R 775 storage bootstrap/cache
+    && chmod -R 775 storage bootstrap/cache database
 
-# Configure Nginx
+# Configure Nginx with increased body size limit
 RUN echo 'server { \n\
     listen 8000; \n\
     root /var/www/public; \n\
     index index.php index.html; \n\
+    client_max_body_size 20M; \n\
     location / { \n\
         try_files $uri $uri/ /index.php?$query_string; \n\
     } \n\
