@@ -33,19 +33,17 @@ RUN mkdir -p storage/framework/sessions \
     storage/logs \
     storage/api-docs \
     bootstrap/cache && \
-    chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache && \
     chmod -R 775 /var/www/storage /var/www/bootstrap/cache
-    
+
 # Copy nginx configuration
 COPY nginx.conf /etc/nginx/sites-available/default
 
-# Generate Swagger docs AFTER setting permissions
-RUN php artisan l5-swagger:generate && \
-    chown -R www-data:www-data /var/www/storage/api-docs && \
-    chmod -R 775 /var/www/storage/api-docs
+# Copy and set executable permission for startup script
+COPY start.sh /start.sh
+RUN chmod +x /start.sh
 
 # Expose port
 EXPOSE 8080
 
-# Start script
-CMD php-fpm -D && nginx -g 'daemon off;'
+# Use startup script
+CMD ["/start.sh"]
