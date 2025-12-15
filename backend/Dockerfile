@@ -32,19 +32,20 @@ RUN composer install --optimize-autoloader --no-dev
 # Create required Laravel storage directories and database folder
 RUN mkdir -p storage/framework/{sessions,views,cache} \
     && mkdir -p storage/logs \
+    && mkdir -p storage/api-docs \
     && mkdir -p bootstrap/cache \
     && mkdir -p database
 
 # Create SQLite database file
 RUN touch database/database.sqlite
 
-# Run migrations and generate Swagger API documentation
-RUN php artisan migrate --force || echo "Migration skipped" \
-    && php artisan l5-swagger:generate || echo "Swagger will generate at runtime"
-
-# Set permissions including database folder
+# Set permissions FIRST - BEFORE running artisan commands
 RUN chown -R www-data:www-data /var/www \
     && chmod -R 775 storage bootstrap/cache database
+
+# NOW run migrations and generate Swagger (with proper permissions)
+RUN php artisan migrate --force || echo "Migration skipped" \
+    && php artisan l5-swagger:generate || echo "Swagger will generate at runtime"
 
 # Configure Nginx with increased body size limit
 RUN echo 'server { \n\
