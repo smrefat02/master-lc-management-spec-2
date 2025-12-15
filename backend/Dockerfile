@@ -36,9 +36,6 @@ RUN mkdir -p storage/framework/sessions \
     chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache && \
     chmod -R 775 /var/www/storage /var/www/bootstrap/cache
 
-# Copy nginx configuration
-COPY nginx.conf /etc/nginx/sites-available/default
-
 # Generate Swagger docs AFTER setting permissions
 RUN php artisan l5-swagger:generate && \
     chown -R www-data:www-data /var/www/storage/api-docs && \
