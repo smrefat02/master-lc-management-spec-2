@@ -1,0 +1,4398 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "LC Management API",
+        "description": "LC Management System API - Complete system for managing contracts, buyers, orders, and shipments. Includes contract management, order processing with cost tracking, shipment tracking with summary statistics, and comprehensive reporting capabilities.",
+        "contact": {
+            "name": "API Support",
+            "email": "support@lcmanagement.example.com"
+        },
+        "version": "1.2.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000",
+            "description": "Local Development Server"
+        },
+        {
+            "url": "http://localhost:8000",
+            "description": "Local Development Server (Alternative)"
+        }
+    ],
+    "paths": {
+        "/api/b2b-lc": {
+            "get": {
+                "tags": [
+                    "B2B LC"
+                ],
+                "summary": "List all B2B LCs",
+                "description": "Get paginated list of Back-to-Back Letter of Credits with filters",
+                "operationId": "ec5103f14f90f87dbf8f1326e23dcff4",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by status",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "pi_number",
+                        "in": "query",
+                        "description": "Search by PI number",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "supplier",
+                        "in": "query",
+                        "description": "Filter by supplier",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "current_page": {
+                                            "type": "integer"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "total": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "B2B LC"
+                ],
+                "summary": "Create new B2B LC",
+                "description": "Create a new Back-to-Back Letter of Credit",
+                "operationId": "184eaac5be2270b84ede48a54346cb09",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "contract_id",
+                                    "order_id",
+                                    "costing_detail_id",
+                                    "pi_number",
+                                    "supplier",
+                                    "order_qty",
+                                    "fob_value",
+                                    "post_pi_value"
+                                ],
+                                "properties": {
+                                    "contract_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "order_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "costing_detail_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "pi_number": {
+                                        "type": "string",
+                                        "example": "PI-2025-UPDATE-002"
+                                    },
+                                    "supplier_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "supplier": {
+                                        "type": "string",
+                                        "example": "Refat"
+                                    },
+                                    "order_qty": {
+                                        "type": "integer",
+                                        "example": 100
+                                    },
+                                    "fob_value": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 10.5
+                                    },
+                                    "order_value": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 1050
+                                    },
+                                    "post_pi_value": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 1000
+                                    },
+                                    "b2b_percent": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 95.23
+                                    },
+                                    "director_command": {
+                                        "type": "string",
+                                        "example": "Approved"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": "draft"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "B2B LC created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/b2b-lc/{id}": {
+            "get": {
+                "tags": [
+                    "B2B LC"
+                ],
+                "summary": "Get B2B LC details",
+                "description": "Get detailed information about a specific B2B LC",
+                "operationId": "3b3907d6ffa3cae729b9cb1fb868e66d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "B2B LC not found"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "B2B LC"
+                ],
+                "summary": "Update B2B LC",
+                "description": "Update an existing B2B LC",
+                "operationId": "c94f7c19cdd9edc5c58d50be7005a121",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "expiry_date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "pi_value": {
+                                        "type": "number"
+                                    },
+                                    "status": {
+                                        "type": "string"
+                                    },
+                                    "supplier_info": {
+                                        "type": "object"
+                                    },
+                                    "payment_terms": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "B2B LC updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "B2B LC not found"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "B2B LC"
+                ],
+                "summary": "Delete B2B LC",
+                "description": "Remove a B2B LC from the system",
+                "operationId": "f0eb2ec1b02dbcc237613e1ae365f2f9",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "B2B LC deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "B2B LC not found"
+                    }
+                }
+            }
+        },
+        "/api/banks": {
+            "get": {
+                "tags": [
+                    "Banks"
+                ],
+                "summary": "List all active banks",
+                "description": "Get list of banks with optional search and status filter",
+                "operationId": "caa138ee4cdf9701a3ec3c3198e9f777",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by bank status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "active",
+                            "enum": [
+                                "active",
+                                "inactive"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by name, SWIFT code, or country",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/banks/{id}": {
+            "get": {
+                "tags": [
+                    "Banks"
+                ],
+                "summary": "Get bank details",
+                "description": "Get detailed information about a specific bank",
+                "operationId": "a449b3fe60623680a294ad750ef03c8e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Bank not found"
+                    }
+                }
+            }
+        },
+        "/api/buyers": {
+            "get": {
+                "tags": [
+                    "Buyers"
+                ],
+                "summary": "Get paginated list of buyers",
+                "description": "Returns a paginated list of buyers with optional search and status filter",
+                "operationId": "getBuyersList",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by name, code, country, or email",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "active",
+                                "inactive"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "meta": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Buyers"
+                ],
+                "summary": "Create a new buyer",
+                "description": "Creates a new buyer record",
+                "operationId": "createBuyer",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "code",
+                                    "country",
+                                    "email",
+                                    "status"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "ABC Trading Ltd"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "B001"
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "example": "Bangladesh"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "contact@abctrading.com"
+                                    },
+                                    "contact_person": {
+                                        "type": "string",
+                                        "example": "Rahim Uddin"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+8801712345678"
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "House 12, Road 5, Dhanmondi, Dhaka"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "active",
+                                            "inactive"
+                                        ],
+                                        "example": "active"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Buyer created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "country": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/buyers/{id}": {
+            "get": {
+                "tags": [
+                    "Buyers"
+                ],
+                "summary": "Get a single buyer",
+                "description": "Returns a single buyer by ID",
+                "operationId": "getBuyer",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Buyer ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Buyer"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Buyer not found"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Buyers"
+                ],
+                "summary": "Update a buyer",
+                "description": "Updates an existing buyer",
+                "operationId": "updateBuyer",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Buyer ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "country": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "contact_person": {
+                                        "type": "string"
+                                    },
+                                    "phone": {
+                                        "type": "string"
+                                    },
+                                    "address": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Buyer updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Buyer not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Buyers"
+                ],
+                "summary": "Delete a buyer",
+                "description": "Deletes a buyer if not referenced by contracts",
+                "operationId": "deleteBuyer",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Buyer ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Buyer deleted successfully"
+                    },
+                    "404": {
+                        "description": "Buyer not found"
+                    },
+                    "409": {
+                        "description": "Cannot delete - buyer is referenced by contracts"
+                    }
+                }
+            }
+        },
+        "/api/contracts": {
+            "get": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Get list of contracts",
+                "description": "Returns paginated list of contracts with summary statistics. Supports search by buyer name/contract number and filter by status.",
+                "operationId": "getContractsList",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number for pagination",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of items per page (max 100)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 100,
+                            "minimum": 1,
+                            "example": 15
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by buyer name or contract number",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 255,
+                            "example": "Pfannerstill"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by contract status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "draft",
+                                "active",
+                                "approved",
+                                "pending",
+                                "completed",
+                                "cancelled"
+                            ],
+                            "example": "active"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "contracts": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Contract"
+                                            }
+                                        },
+                                        "pagination": {
+                                            "$ref": "#/components/schemas/Pagination"
+                                        },
+                                        "summary": {
+                                            "$ref": "#/components/schemas/Summary"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Create a new contract",
+                "description": "Creates a new contract with validation. Contract number must be unique and follow format IIC/AKCL/CON/YYYY/NN",
+                "operationId": "createContract",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "buyer_id",
+                                    "contract_no",
+                                    "contract_date",
+                                    "total_orders",
+                                    "order_quantity",
+                                    "value_usd",
+                                    "b2b_percent",
+                                    "status"
+                                ],
+                                "properties": {
+                                    "buyer_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "contract_no": {
+                                        "type": "string",
+                                        "pattern": "^IIC/AKCL/CON/\\d{4}/\\d{2}$",
+                                        "example": "IIC/AKCL/CON/2025/29"
+                                    },
+                                    "contract_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-12-08"
+                                    },
+                                    "amendment_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-12-15",
+                                        "nullable": true
+                                    },
+                                    "total_orders": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "example": 10
+                                    },
+                                    "order_quantity": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "example": 34216
+                                    },
+                                    "value_usd": {
+                                        "type": "number",
+                                        "format": "decimal",
+                                        "minimum": 0,
+                                        "example": 225803.23
+                                    },
+                                    "b2b_percent": {
+                                        "type": "number",
+                                        "format": "decimal",
+                                        "maximum": 100,
+                                        "minimum": 0,
+                                        "example": 18.22
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "draft",
+                                            "active",
+                                            "pending",
+                                            "completed",
+                                            "cancelled"
+                                        ],
+                                        "example": "draft"
+                                    },
+                                    "remarks": {
+                                        "type": "string",
+                                        "example": "New contract for Q1 2025",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Contract created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Contract created successfully"
+                                        },
+                                        "contract": {
+                                            "$ref": "#/components/schemas/Contract"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error or duplicate contract number",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/contracts/{id}": {
+            "get": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Get contract by ID",
+                "description": "Returns a single contract with buyer details",
+                "operationId": "getContractById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Contract ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "contract": {
+                                            "$ref": "#/components/schemas/Contract"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Contract not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Update an existing contract",
+                "description": "Updates contract details. Contract number cannot be modified.",
+                "operationId": "updateContract",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Contract ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "buyer_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "contract_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-12-08"
+                                    },
+                                    "amendment_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-12-15",
+                                        "nullable": true
+                                    },
+                                    "total_orders": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "example": 10
+                                    },
+                                    "order_quantity": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "example": 34216
+                                    },
+                                    "value_usd": {
+                                        "type": "number",
+                                        "format": "decimal",
+                                        "minimum": 0,
+                                        "example": 225803.23
+                                    },
+                                    "b2b_percent": {
+                                        "type": "number",
+                                        "format": "decimal",
+                                        "maximum": 100,
+                                        "minimum": 0,
+                                        "example": 18.22
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "draft",
+                                            "active",
+                                            "pending",
+                                            "completed",
+                                            "cancelled"
+                                        ],
+                                        "example": "active"
+                                    },
+                                    "remarks": {
+                                        "type": "string",
+                                        "example": "Updated remarks",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Contract updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Contract updated successfully"
+                                        },
+                                        "contract": {
+                                            "$ref": "#/components/schemas/Contract"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Contract not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Failed to update contract"
+                                        },
+                                        "error": {
+                                            "type": "string",
+                                            "example": "Error details"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/contracts/next-number": {
+            "get": {
+                "tags": [
+                    "Contracts"
+                ],
+                "summary": "Get next contract number",
+                "description": "Generates the next available contract number for a given year in format IIC/AKCL/CON/YYYY/NN",
+                "operationId": "getNextContractNumber",
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "description": "Year for contract number generation (4 digits, 2000-2100)",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 2100,
+                            "minimum": 2000,
+                            "example": 2025
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "contract_no": {
+                                            "type": "string",
+                                            "example": "IIC/AKCL/CON/2025/29"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Failed to generate contract number"
+                                        },
+                                        "error": {
+                                            "type": "string",
+                                            "example": "Error details"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/master-lc": {
+            "get": {
+                "tags": [
+                    "Master LC"
+                ],
+                "summary": "List all Master LCs",
+                "description": "Get paginated list of Master LCs with optional filters",
+                "operationId": "cb05ce17fd3bfba914690605c478601a",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by LC status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "draft",
+                                "applied",
+                                "issued_by_issuing_bank",
+                                "verified_by_advising_bank",
+                                "goods_shipped",
+                                "documents_received",
+                                "documents_forwarded",
+                                "documents_verified",
+                                "active",
+                                "expired",
+                                "rejected"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "lc_number",
+                        "in": "query",
+                        "description": "Search by LC number",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "meta": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Master LC"
+                ],
+                "summary": "Create new Master LC",
+                "description": "Create a new Master Letter of Credit",
+                "operationId": "bbe91795043a87a59cce33405590e133",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "lc_number_mode",
+                                    "issue_date",
+                                    "expiry_date",
+                                    "buyer_info",
+                                    "beneficiary_info",
+                                    "amount",
+                                    "currency"
+                                ],
+                                "properties": {
+                                    "contract_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "lc_number_mode": {
+                                        "type": "string",
+                                        "enum": [
+                                            "auto",
+                                            "manual"
+                                        ],
+                                        "example": "auto"
+                                    },
+                                    "lc_number": {
+                                        "type": "string",
+                                        "example": "LC-2025-001"
+                                    },
+                                    "issue_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-01-01"
+                                    },
+                                    "expiry_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-12-31"
+                                    },
+                                    "buyer_info": {
+                                        "properties": {
+                                            "name": {
+                                                "type": "string",
+                                                "example": "Buyer Name"
+                                            },
+                                            "address": {
+                                                "type": "string",
+                                                "example": "123 Buyer St, City"
+                                            },
+                                            "country": {
+                                                "type": "string",
+                                                "example": "Country Name"
+                                            },
+                                            "contact_person": {
+                                                "type": "string",
+                                                "example": "John Doe"
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    "beneficiary_info": {
+                                        "properties": {
+                                            "bank_id": {
+                                                "type": "integer",
+                                                "example": 1
+                                            },
+                                            "bank_name": {
+                                                "type": "string",
+                                                "example": "Bank Name"
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    "bank_info": {
+                                        "properties": {
+                                            "account_number": {
+                                                "type": "string",
+                                                "example": "1234567890"
+                                            },
+                                            "swift_code": {
+                                                "type": "string",
+                                                "example": "BANKUS33"
+                                            },
+                                            "branch": {
+                                                "type": "string",
+                                                "example": "Main Branch"
+                                            }
+                                        },
+                                        "type": "object"
+                                    },
+                                    "amount": {
+                                        "type": "number",
+                                        "example": 100000
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "example": "USD"
+                                    },
+                                    "required_documents": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "example": "Invoice"
+                                        }
+                                    },
+                                    "terms_and_conditions": {
+                                        "type": "string",
+                                        "example": "Standard terms"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Master LC created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/master-lc/{id}": {
+            "get": {
+                "tags": [
+                    "Master LC"
+                ],
+                "summary": "Get Master LC details",
+                "description": "Get detailed information about a specific Master LC",
+                "operationId": "348ff97d2ea95e8e7d1ce13dd566d561",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Master LC not found"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Master LC"
+                ],
+                "summary": "Update Master LC",
+                "description": "Update Master LC (only in draft status)",
+                "operationId": "281d7a7fe616d086c819b2b51e306f7d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "expiry_date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "amount": {
+                                        "type": "number"
+                                    },
+                                    "terms_and_conditions": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Master LC updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Cannot edit in current status"
+                    },
+                    "404": {
+                        "description": "Master LC not found"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Master LC"
+                ],
+                "summary": "Delete Master LC",
+                "description": "Delete Master LC (only in draft status)",
+                "operationId": "13bfa122abd68c0791a9ca5f3a31d57d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Master LC deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Cannot delete in current status"
+                    },
+                    "404": {
+                        "description": "Master LC not found"
+                    }
+                }
+            }
+        },
+        "/api/master-lcs/{masterLc}/issue-bank": {
+            "put": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Issue LC (Issuing Bank) [Deprecated]",
+                "description": "Update the LC status to 'issued' and record issuing bank details",
+                "operationId": "80e2b40ef8e63a677b4631fa09e64eb5",
+                "parameters": [
+                    {
+                        "name": "masterLc",
+                        "in": "path",
+                        "description": "Master LC ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "issuing_bank_id",
+                                    "issuing_bank_reference_no",
+                                    "issuing_bank_issue_date"
+                                ],
+                                "properties": {
+                                    "issuing_bank_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "issuing_bank_reference_no": {
+                                        "type": "string",
+                                        "example": "REF-12345"
+                                    },
+                                    "issuing_bank_issue_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-01-01"
+                                    },
+                                    "advising_bank_id": {
+                                        "description": "Optional advising bank nomination",
+                                        "type": "integer"
+                                    },
+                                    "issuer_remarks": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "LC issued successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Cannot issue LC in current status"
+                    }
+                },
+                "deprecated": true
+            }
+        },
+        "/api/master-lcs/{masterLc}/advise-bank": {
+            "put": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Advise LC (Advising Bank) [Deprecated]",
+                "description": "Verify the LC details as the advising bank",
+                "operationId": "e954e55ab792219963fd3071277e0e49",
+                "parameters": [
+                    {
+                        "name": "masterLc",
+                        "in": "path",
+                        "description": "Master LC ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "advising_bank_id",
+                                    "advising_bank_confirmation_status"
+                                ],
+                                "properties": {
+                                    "advising_bank_id": {
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "advising_bank_confirmation_status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "verified",
+                                            "rejected"
+                                        ]
+                                    },
+                                    "advisor_remarks": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "LC verified successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Cannot advise LC in current status"
+                    }
+                },
+                "deprecated": true
+            }
+        },
+        "/api/master-lcs/{masterLc}/documents": {
+            "put": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Update Document Tracking (Shipment/Receipt/Forwarding) [Deprecated]",
+                "description": "Update shipping details, document receipt, or forwarding status",
+                "operationId": "452fd6d498546a6d06a8efe1272c67f4",
+                "parameters": [
+                    {
+                        "name": "masterLc",
+                        "in": "path",
+                        "description": "Master LC ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "shipping_date": {
+                                        "description": "For Ship Goods",
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "carrier": {
+                                        "type": "string"
+                                    },
+                                    "bill_of_lading_no": {
+                                        "type": "string"
+                                    },
+                                    "documents_received_at": {
+                                        "description": "For Receive Documents",
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "received_documents": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "documents_forwarded_to_bank_at": {
+                                        "description": "For Forward Documents",
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "forwarder_remarks": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Documents updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Cannot update documents in current status"
+                    }
+                },
+                "deprecated": true
+            }
+        },
+        "/api/master-lc/{id}/apply": {
+            "put": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Apply for LC (Step 2)",
+                "description": "Importer applies for LC after agreeing on contract. Transitions from draft to applied.",
+                "operationId": "741fae69b42e965069dae1e9d4635ebc",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "applicant_remarks": {
+                                        "type": "string",
+                                        "maxLength": 1000
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "LC application submitted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                }
+            }
+        },
+        "/api/master-lc/{id}/issue": {
+            "put": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Issue LC (Step 3)",
+                "description": "Issuing bank issues LC. Transitions from applied to issued_by_issuing_bank.",
+                "operationId": "20734ac201f43d659047658c5abedff7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "issuing_bank_id",
+                                    "issuing_bank_reference_no",
+                                    "issuing_bank_issue_date"
+                                ],
+                                "properties": {
+                                    "issuing_bank_id": {
+                                        "type": "integer"
+                                    },
+                                    "issuing_bank_reference_no": {
+                                        "type": "string"
+                                    },
+                                    "issuing_bank_issue_date": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "issuer_remarks": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "LC issued successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/master-lc/{id}/advise": {
+            "put": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Advise/Verify LC (Step 4)",
+                "description": "Advising bank verifies LC. Transitions from issued_by_issuing_bank to verified_by_advising_bank.",
+                "operationId": "9356c338a0915f848d92942c82c9f97d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "advising_bank_id",
+                                    "advising_bank_verification_status"
+                                ],
+                                "properties": {
+                                    "advising_bank_id": {
+                                        "type": "integer"
+                                    },
+                                    "advising_bank_verification_status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "verified",
+                                            "rejected"
+                                        ]
+                                    },
+                                    "advisor_remarks": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "LC advised successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/master-lc/{masterLc}/ship-goods": {
+            "put": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Ship Goods (Step 5)",
+                "description": "Record goods shipment. Transitions from verified_by_advising_bank to goods_shipped.",
+                "operationId": "3cd226b2fa9bed1977a03e477f69de2a",
+                "parameters": [
+                    {
+                        "name": "masterLc",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "shipping_date",
+                                    "carrier",
+                                    "bill_of_lading_no"
+                                ],
+                                "properties": {
+                                    "shipment_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "shipping_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-12-23"
+                                    },
+                                    "carrier": {
+                                        "type": "string",
+                                        "example": "Maersk Line"
+                                    },
+                                    "vessel_name": {
+                                        "type": "string",
+                                        "example": "Maersk Alabama"
+                                    },
+                                    "bill_of_lading_no": {
+                                        "type": "string",
+                                        "example": "BL123456789"
+                                    },
+                                    "port_of_loading": {
+                                        "type": "string",
+                                        "example": "Chittagong Port"
+                                    },
+                                    "port_of_discharge": {
+                                        "type": "string",
+                                        "example": "Singapore Port"
+                                    },
+                                    "shipper_remarks": {
+                                        "type": "string",
+                                        "example": "Goods shipped on time"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Goods shipment recorded successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/master-lc/{id}/documents/receive": {
+            "put": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Receive Documents (Step 6)",
+                "description": "Record document receipt from exporter. Transitions from goods_shipped to documents_received.",
+                "operationId": "a8b4f3e6290c4d49ee04adff5bb39dd3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "received_documents"
+                                ],
+                                "properties": {
+                                    "received_documents": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "commercial_invoice",
+                                            "packing_list",
+                                            "bill_of_lading"
+                                        ]
+                                    },
+                                    "receiver_remarks": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Documents received",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/master-lc/{id}/documents/forward": {
+            "put": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Forward Documents (Step 7)",
+                "description": "Forward documents to issuing bank. Transitions from documents_received to documents_forwarded.",
+                "operationId": "a4bc3550e653145676008b4c5918f166",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "forwarded_to_bank_id"
+                                ],
+                                "properties": {
+                                    "forwarded_to_bank_id": {
+                                        "type": "integer"
+                                    },
+                                    "forwarder_remarks": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Documents forwarded successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/master-lc/{id}/documents/verify": {
+            "put": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Verify Documents (Step 8)",
+                "description": "Issuing bank verifies documents. Transitions from documents_forwarded to documents_verified.",
+                "operationId": "1ea257857f1537f516578dd7439e2727",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "verification_status"
+                                ],
+                                "properties": {
+                                    "verification_status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "verified",
+                                            "rejected"
+                                        ]
+                                    },
+                                    "verifier_remarks": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Documents verified successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/master-lc/{id}/activate": {
+            "put": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Activate LC (Step 9)",
+                "description": "Final activation of LC. Transitions from documents_verified to active.",
+                "operationId": "ef8de84413f89379f40212265bf0bebe",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "LC activated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/master-lc/{id}/reject": {
+            "put": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Reject LC",
+                "description": "Reject LC at any workflow stage. Transitions to rejected status.",
+                "operationId": "f84c074f0f14d15942b914c95988e34d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "rejection_reason"
+                                ],
+                                "properties": {
+                                    "rejection_reason": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "LC rejected successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/master-lc/{id}/timeline": {
+            "get": {
+                "tags": [
+                    "Master LC Workflow"
+                ],
+                "summary": "Get LC Timeline",
+                "description": "Retrieve complete workflow history with timestamps and actions.",
+                "operationId": "5c4d40446770200786f4fd3177060a41",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Timeline retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "step": {
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "timestamp": {
+                                                        "type": "string",
+                                                        "format": "date-time"
+                                                    },
+                                                    "actor": {
+                                                        "type": "string"
+                                                    },
+                                                    "remarks": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/orders": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Get list of orders",
+                "description": "Returns paginated list of orders with search and filter capabilities",
+                "operationId": "getOrdersList",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by order number, buyer name, or contract number",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "122"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by order status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "draft",
+                                "on_process",
+                                "completed",
+                                "cancelled"
+                            ],
+                            "example": "draft"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number for pagination",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15,
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "orders": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Order"
+                                            }
+                                        },
+                                        "total": {
+                                            "type": "integer",
+                                            "example": 50
+                                        },
+                                        "current_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "last_page": {
+                                            "type": "integer",
+                                            "example": 4
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Create new order",
+                "description": "Creates a new order with cost details and totals",
+                "operationId": "createOrder",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "salesContract"
+                                ],
+                                "properties": {
+                                    "salesContract": {
+                                        "description": "Contract ID (required)",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "orderNumber": {
+                                        "description": "Auto-generated if empty",
+                                        "type": "string",
+                                        "example": "ORD-000123"
+                                    },
+                                    "buyerName": {
+                                        "type": "string",
+                                        "example": "ABC Corp"
+                                    },
+                                    "masterLCValue": {
+                                        "type": "number",
+                                        "format": "decimal",
+                                        "example": 50000
+                                    },
+                                    "budgetNo": {
+                                        "type": "string",
+                                        "example": "3"
+                                    },
+                                    "orderValue": {
+                                        "type": "number",
+                                        "format": "decimal",
+                                        "example": 45000
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Winter collection order"
+                                    },
+                                    "contractNo": {
+                                        "type": "string",
+                                        "example": "IIC/AKCL/CON/2025/01"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "draft",
+                                            "on_process",
+                                            "completed",
+                                            "cancelled"
+                                        ],
+                                        "example": "draft"
+                                    },
+                                    "style": {
+                                        "type": "string",
+                                        "example": "CASUAL-001"
+                                    },
+                                    "fobValue": {
+                                        "type": "number",
+                                        "format": "decimal",
+                                        "example": 12.5
+                                    },
+                                    "orderQty": {
+                                        "type": "integer",
+                                        "example": 5000
+                                    },
+                                    "shipmentDate": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-12-15"
+                                    },
+                                    "actualShipment": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-12-13",
+                                        "nullable": true
+                                    },
+                                    "fabricsDetails": {
+                                        "type": "string",
+                                        "example": "100% Cotton, 180 GSM"
+                                    },
+                                    "notes": {
+                                        "type": "string",
+                                        "example": "Rush order"
+                                    },
+                                    "costDetails": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/CostDetail"
+                                        }
+                                    },
+                                    "totals": {
+                                        "$ref": "#/components/schemas/OrderTotals"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Order created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Order"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                }
+            }
+        },
+        "/api/orders/{id}": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Get order by ID",
+                "description": "Returns a single order with all details including cost breakdown",
+                "operationId": "getOrderById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Order ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Order"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Order not found"
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Update existing order",
+                "description": "Updates an existing order with new data",
+                "operationId": "updateOrder",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Order ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "orderNumber": {
+                                        "type": "string",
+                                        "example": "ORD-000123"
+                                    },
+                                    "buyerName": {
+                                        "type": "string",
+                                        "example": "ABC Corp"
+                                    },
+                                    "masterLCValue": {
+                                        "type": "number",
+                                        "format": "decimal",
+                                        "example": 50000
+                                    },
+                                    "budgetNo": {
+                                        "type": "string",
+                                        "example": "3"
+                                    },
+                                    "orderValue": {
+                                        "type": "number",
+                                        "format": "decimal",
+                                        "example": 45000
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Winter collection order"
+                                    },
+                                    "contractNo": {
+                                        "type": "string",
+                                        "example": "IIC/AKCL/CON/2025/01"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "draft",
+                                            "on_process",
+                                            "completed",
+                                            "cancelled"
+                                        ],
+                                        "example": "on_process"
+                                    },
+                                    "style": {
+                                        "type": "string",
+                                        "example": "CASUAL-001"
+                                    },
+                                    "fobValue": {
+                                        "type": "number",
+                                        "format": "decimal",
+                                        "example": 12.5
+                                    },
+                                    "orderQty": {
+                                        "type": "integer",
+                                        "example": 5000
+                                    },
+                                    "shipmentDate": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-12-15"
+                                    },
+                                    "actualShipment": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-12-13",
+                                        "nullable": true
+                                    },
+                                    "fabricsDetails": {
+                                        "type": "string",
+                                        "example": "100% Cotton, 180 GSM"
+                                    },
+                                    "notes": {
+                                        "type": "string",
+                                        "example": "Rush order"
+                                    },
+                                    "costDetails": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/CostDetail"
+                                        }
+                                    },
+                                    "totals": {
+                                        "$ref": "#/components/schemas/OrderTotals"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Order updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Order updated successfully"
+                                        },
+                                        "order": {
+                                            "$ref": "#/components/schemas/Order"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Order not found"
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Delete order",
+                "description": "Deletes an order permanently",
+                "operationId": "deleteOrder",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Order ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Order deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Order deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Order not found"
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                }
+            }
+        },
+        "/api/shipments": {
+            "get": {
+                "tags": [
+                    "Shipments"
+                ],
+                "summary": "Get list of shipments",
+                "description": "Returns paginated list of shipments with search capabilities and summary statistics",
+                "operationId": "getShipmentsList",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by buyer name, contract number, order number, or reference number",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Test Buyer"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number for pagination",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15,
+                            "example": 15
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "shipments": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Shipment"
+                                            }
+                                        },
+                                        "total": {
+                                            "type": "integer",
+                                            "example": 8
+                                        },
+                                        "current_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "last_page": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "summary": {
+                                            "properties": {
+                                                "total_shipments": {
+                                                    "type": "integer",
+                                                    "example": 8
+                                                },
+                                                "total_shipped_qty": {
+                                                    "type": "integer",
+                                                    "example": 450
+                                                },
+                                                "total_shipment_value": {
+                                                    "type": "number",
+                                                    "format": "float",
+                                                    "example": 5050
+                                                },
+                                                "avg_shipment_qty": {
+                                                    "type": "number",
+                                                    "format": "float",
+                                                    "example": 56.25
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Shipments"
+                ],
+                "summary": "Create a new shipment",
+                "description": "Creates a new shipment record with auto-population of buyer, contract, and order details",
+                "operationId": "createShipment",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "salesContract",
+                                    "order"
+                                ],
+                                "properties": {
+                                    "salesContract": {
+                                        "description": "Contract ID",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "order": {
+                                        "description": "Order ID",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "shippingDate": {
+                                        "description": "Shipping date",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-12-10"
+                                    },
+                                    "shipmentQty": {
+                                        "description": "Quantity shipped (whole numbers)",
+                                        "type": "integer",
+                                        "example": 100
+                                    },
+                                    "shipmentValue": {
+                                        "description": "Shipment value in USD",
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 1000
+                                    },
+                                    "referenceNo": {
+                                        "description": "Reference number (BL/Invoice/Internal)",
+                                        "type": "string",
+                                        "example": "BL-12345"
+                                    },
+                                    "remarks": {
+                                        "description": "Additional notes",
+                                        "type": "string",
+                                        "example": "First shipment"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Shipment created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Shipment created successfully"
+                                        },
+                                        "shipment": {
+                                            "$ref": "#/components/schemas/Shipment"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Validation failed"
+                                        },
+                                        "errors": {
+                                            "properties": {
+                                                "salesContract": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The sales contract field is required."
+                                                    }
+                                                },
+                                                "order": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string",
+                                                        "example": "The order field is required."
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                }
+            }
+        },
+        "/api/shipments/{id}": {
+            "get": {
+                "tags": [
+                    "Shipments"
+                ],
+                "summary": "Get shipment by ID",
+                "description": "Returns detailed information for a specific shipment including related contract and order data",
+                "operationId": "getShipmentById",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Shipment ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Shipment"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Shipment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Shipment not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Shipments"
+                ],
+                "summary": "Update a shipment",
+                "description": "Updates an existing shipment with new values. All fields are optional.",
+                "operationId": "updateShipment",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Shipment ID to update",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "salesContract": {
+                                        "description": "Contract ID",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "order": {
+                                        "description": "Order ID",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "shippingDate": {
+                                        "description": "Shipping date",
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2025-12-15"
+                                    },
+                                    "shipmentQty": {
+                                        "description": "Quantity shipped (whole numbers)",
+                                        "type": "integer",
+                                        "example": 150
+                                    },
+                                    "shipmentValue": {
+                                        "description": "Shipment value in USD",
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": 1500
+                                    },
+                                    "referenceNo": {
+                                        "description": "Reference number",
+                                        "type": "string",
+                                        "example": "BL-12345-UPDATED"
+                                    },
+                                    "remarks": {
+                                        "description": "Additional notes",
+                                        "type": "string",
+                                        "example": "Updated shipment"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Shipment updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Shipment updated successfully"
+                                        },
+                                        "shipment": {
+                                            "$ref": "#/components/schemas/Shipment"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Shipment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Shipment not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Validation failed"
+                                        },
+                                        "errors": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Shipments"
+                ],
+                "summary": "Delete a shipment",
+                "description": "Permanently deletes a shipment record from the database",
+                "operationId": "deleteShipment",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Shipment ID to delete",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Shipment deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Shipment deleted successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Shipment not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Shipment not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error"
+                    }
+                }
+            }
+        },
+        "/api/suppliers": {
+            "get": {
+                "tags": [
+                    "Suppliers"
+                ],
+                "summary": "List all suppliers",
+                "description": "Get paginated list of suppliers with search and filter options",
+                "operationId": "43efd859bdde27a9e53c0afbe0891731",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by name, code, or email",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by status",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "active",
+                                "inactive"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "meta": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Suppliers"
+                ],
+                "summary": "Create new supplier",
+                "description": "Create a new supplier record",
+                "operationId": "c1ee06af9e1f197a4aa49c1dd74c981c",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "contact_person",
+                                    "email",
+                                    "country"
+                                ],
+                                "properties": {
+                                    "supplier_code": {
+                                        "type": "string",
+                                        "example": "SUP-2025-001"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "ABC Suppliers Ltd"
+                                    },
+                                    "contact_person": {
+                                        "type": "string",
+                                        "example": "John Doe"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "john@abc.com"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+1234567890"
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "123 Business St"
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "example": "New York"
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "example": "USA"
+                                    },
+                                    "business_license": {
+                                        "type": "string"
+                                    },
+                                    "tax_id": {
+                                        "type": "string"
+                                    },
+                                    "bank_name": {
+                                        "type": "string"
+                                    },
+                                    "bank_account": {
+                                        "type": "string"
+                                    },
+                                    "swift_code": {
+                                        "type": "string"
+                                    },
+                                    "payment_terms": {
+                                        "type": "string"
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "example": "USD"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "default": "active",
+                                        "enum": [
+                                            "active",
+                                            "inactive"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Supplier created successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/suppliers/{id}": {
+            "get": {
+                "tags": [
+                    "Suppliers"
+                ],
+                "summary": "Get supplier details",
+                "description": "Get detailed information about a specific supplier",
+                "operationId": "6be0f2389de5f1d79708c391d4cb0156",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Supplier not found"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Suppliers"
+                ],
+                "summary": "Update supplier",
+                "description": "Update an existing supplier",
+                "operationId": "837f3815469c658c6255d5037dc09f5c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "contact_person": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "phone": {
+                                        "type": "string"
+                                    },
+                                    "address": {
+                                        "type": "string"
+                                    },
+                                    "city": {
+                                        "type": "string"
+                                    },
+                                    "country": {
+                                        "type": "string"
+                                    },
+                                    "bank_name": {
+                                        "type": "string"
+                                    },
+                                    "bank_account": {
+                                        "type": "string"
+                                    },
+                                    "swift_code": {
+                                        "type": "string"
+                                    },
+                                    "payment_terms": {
+                                        "type": "string"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "active",
+                                            "inactive"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Supplier updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Supplier not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Suppliers"
+                ],
+                "summary": "Delete supplier",
+                "description": "Remove a supplier from the system (only if no associated B2B-LCs exist)",
+                "operationId": "4498097c7247888776baa62b3ff682c5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Supplier deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Cannot delete supplier with associated records",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Supplier not found"
+                    }
+                }
+            }
+        },
+        "/api/suppliers/generate-code": {
+            "get": {
+                "tags": [
+                    "Suppliers"
+                ],
+                "summary": "Generate supplier code",
+                "description": "Generate the next available supplier code automatically",
+                "operationId": "c9aee1bc32299ddc4e364bd342d08f89",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "example": "SUP-2025-0042"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Buyer": {
+                "title": "Buyer",
+                "description": "Buyer model",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Pfannerstill PLC"
+                    }
+                },
+                "type": "object"
+            },
+            "Contract": {
+                "title": "Contract",
+                "description": "Contract model",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "buyer_id": {
+                        "type": "integer",
+                        "example": 3
+                    },
+                    "contract_no": {
+                        "type": "string",
+                        "pattern": "^IIC/AKCL/CON/\\d{4}/\\d{2}$",
+                        "example": "IIC/AKCL/CON/2025/01"
+                    },
+                    "contract_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2025-01-15"
+                    },
+                    "amendment_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2025-02-20",
+                        "nullable": true
+                    },
+                    "total_orders": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "order_quantity": {
+                        "type": "integer",
+                        "example": 34216
+                    },
+                    "value_usd": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 225803.23
+                    },
+                    "b2b_percent": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 18.22
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "draft",
+                            "active",
+                            "pending",
+                            "completed",
+                            "cancelled"
+                        ],
+                        "example": "active"
+                    },
+                    "remarks": {
+                        "type": "string",
+                        "example": "Sample contract remarks",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-01-15T10:30:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-02-20T14:45:00Z"
+                    },
+                    "buyer": {
+                        "$ref": "#/components/schemas/Buyer"
+                    }
+                },
+                "type": "object"
+            },
+            "Pagination": {
+                "title": "Pagination",
+                "description": "Pagination metadata",
+                "properties": {
+                    "current_page": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "per_page": {
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "total": {
+                        "type": "integer",
+                        "example": 30
+                    },
+                    "last_page": {
+                        "type": "integer",
+                        "example": 2
+                    }
+                },
+                "type": "object"
+            },
+            "Summary": {
+                "title": "Summary",
+                "description": "Contract summary statistics",
+                "properties": {
+                    "total_contracts": {
+                        "type": "integer",
+                        "example": 30
+                    },
+                    "total_value_usd": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 6500000.5
+                    },
+                    "total_order_quantity": {
+                        "type": "integer",
+                        "example": 1250000
+                    },
+                    "avg_b2b_percent": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 22.45
+                    }
+                },
+                "type": "object"
+            },
+            "ValidationError": {
+                "title": "Validation Error",
+                "description": "Validation error response",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "The given data was invalid."
+                    },
+                    "errors": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "example": "The contract no field is required."
+                            }
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ErrorResponse": {
+                "title": "Error Response",
+                "description": "Generic error response",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "Resource not found"
+                    }
+                },
+                "type": "object"
+            },
+            "CostDetail": {
+                "title": "Cost Detail",
+                "description": "Individual cost item for order",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "YARN"
+                    },
+                    "preCosting": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 0.5
+                    },
+                    "budget": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 0.45
+                    },
+                    "budgetPercent": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 5.5
+                    },
+                    "postCosting": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 0.48
+                    },
+                    "b2bPercent": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 6
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "draft"
+                    }
+                },
+                "type": "object"
+            },
+            "OrderTotals": {
+                "title": "Order Totals",
+                "description": "Calculated totals for order costs",
+                "properties": {
+                    "fabricsPreCosting": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 3.5
+                    },
+                    "fabricsBudget": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 3.15
+                    },
+                    "accessoriesPreCosting": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 2
+                    },
+                    "accessoriesBudget": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 1.85
+                    },
+                    "totalPreCosting": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 5.5
+                    },
+                    "totalBudget": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 5
+                    }
+                },
+                "type": "object"
+            },
+            "Order": {
+                "title": "Order",
+                "description": "Order model with complete details",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "contract_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "order_number": {
+                        "type": "string",
+                        "example": "ORD-000123"
+                    },
+                    "buyer_name": {
+                        "type": "string",
+                        "example": "ABC Corp"
+                    },
+                    "master_lc_value": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 50000
+                    },
+                    "budget_no": {
+                        "type": "string",
+                        "example": "3"
+                    },
+                    "order_value": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 45000
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Winter collection order"
+                    },
+                    "contract_no": {
+                        "type": "string",
+                        "example": "IIC/AKCL/CON/2025/01"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "draft",
+                            "on_process",
+                            "completed",
+                            "cancelled"
+                        ],
+                        "example": "draft"
+                    },
+                    "style": {
+                        "type": "string",
+                        "example": "CASUAL-001"
+                    },
+                    "fob_value": {
+                        "type": "number",
+                        "format": "decimal",
+                        "example": 12.5
+                    },
+                    "order_qty": {
+                        "type": "integer",
+                        "example": 5000
+                    },
+                    "shipment_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2025-12-15"
+                    },
+                    "actual_shipment": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2025-12-13",
+                        "nullable": true
+                    },
+                    "fabrics_details": {
+                        "type": "string",
+                        "example": "100% Cotton, 180 GSM"
+                    },
+                    "notes": {
+                        "type": "string",
+                        "example": "Rush order"
+                    },
+                    "cost_details": {
+                        "description": "Array of cost items (YARN, Knitting, Dyeing, etc.)",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CostDetail"
+                        }
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/OrderTotals"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-12-09T10:30:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-12-09T14:45:00Z"
+                    },
+                    "contract": {
+                        "$ref": "#/components/schemas/Contract"
+                    }
+                },
+                "type": "object"
+            },
+            "Shipment": {
+                "title": "Shipment",
+                "description": "Shipment model with complete details",
+                "properties": {
+                    "id": {
+                        "description": "Unique shipment ID",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "contract_id": {
+                        "description": "Foreign key to contracts table",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "order_id": {
+                        "description": "Foreign key to orders table",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "buyer_name": {
+                        "description": "Buyer name (auto-populated)",
+                        "type": "string",
+                        "example": "Test Buyer"
+                    },
+                    "sales_contract": {
+                        "description": "Contract number (auto-populated)",
+                        "type": "string",
+                        "example": "MORD-1765279004085"
+                    },
+                    "order_number": {
+                        "description": "Order number (auto-populated)",
+                        "type": "string",
+                        "example": "GCOSTING-1765275998074"
+                    },
+                    "shipping_date": {
+                        "description": "Date of shipment",
+                        "type": "string",
+                        "format": "date",
+                        "example": "2025-12-10",
+                        "nullable": true
+                    },
+                    "shipment_qty": {
+                        "description": "Quantity shipped (whole numbers only)",
+                        "type": "integer",
+                        "example": 100
+                    },
+                    "shipment_value": {
+                        "description": "Total shipment value in USD",
+                        "type": "number",
+                        "format": "float",
+                        "example": 1000
+                    },
+                    "reference_no": {
+                        "description": "Reference number (BL/Invoice/Internal)",
+                        "type": "string",
+                        "example": "BL-12345",
+                        "nullable": true
+                    },
+                    "remarks": {
+                        "description": "Additional notes",
+                        "type": "string",
+                        "example": "First shipment",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-12-09T10:30:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-12-09T14:45:00Z"
+                    },
+                    "contract": {
+                        "$ref": "#/components/schemas/Contract"
+                    },
+                    "order": {
+                        "$ref": "#/components/schemas/Order"
+                    }
+                },
+                "type": "object"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Contracts",
+            "description": "Contract management endpoints"
+        },
+        {
+            "name": "Buyers",
+            "description": "Buyer information endpoints"
+        },
+        {
+            "name": "Orders",
+            "description": "Order management endpoints - Create, read, update, and delete orders with cost tracking"
+        },
+        {
+            "name": "Shipments",
+            "description": "Shipment management endpoints - Track shipments against contracts and orders with summary statistics"
+        },
+        {
+            "name": "B2B LC",
+            "description": "B2B LC"
+        },
+        {
+            "name": "Banks",
+            "description": "Banks"
+        },
+        {
+            "name": "Master LC",
+            "description": "Master LC"
+        },
+        {
+            "name": "Master LC Workflow",
+            "description": "Master LC Workflow"
+        },
+        {
+            "name": "Suppliers",
+            "description": "Suppliers"
+        }
+    ]
+}
